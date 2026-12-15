@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-mitooshi-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiMitooshi",
+  "ontologySha256": "efec6fc0d2ccb5db144c4ef2dd10c5480fb5b4d1b5da16e2645d00ccac57bb6d",
+  "ontologyMetadataSha256": "cdf278a84faad83d094a7a21374e50799597af6a974417fe3cbb2e1b04872cbe",
+  "sdkTreeSha256": "0a92187304a5c123c156a7b8855aa82c92b48b43e14032c26e6d702721ec48a2",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "aaf574f142bf391163a6ef43c322047496b9fdec59edd944d4ec6c091de13868"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "cb375ad63ad4399c4c986248260b8a14cb38dd24880f246a3202f42571b8a466"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "6eddc18a36b7be90e547a9e5d57d26ecdce2ff76806074d94b96c834977494f5"
+    },
+    {
+      "path": "sdk/ontology/actions/attestModelUpdate.ts",
+      "sha256": "eaa456775331ba087320964f45a751032ce2bf75693093ce37abd43fc47248a0"
+    },
+    {
+      "path": "sdk/ontology/actions/evaluateCalibrationReport.ts",
+      "sha256": "9082713dd1fc686b165556b0cfbec96fe5508c53be4531c00ea39edc7efafde9"
+    },
+    {
+      "path": "sdk/ontology/actions/generateForecastDistribution.ts",
+      "sha256": "02a530d6124f3e303779ad4ef89842d23b9792a08290e66555ad48d527110f8a"
+    },
+    {
+      "path": "sdk/ontology/actions/ingestSeriesObservation.ts",
+      "sha256": "1432127a9a39f061347d4dab45d0d302b1185c3fab18cece153d3041b86c24a3"
+    },
+    {
+      "path": "sdk/ontology/actions/recordPromotionDecision.ts",
+      "sha256": "c588ce7a8b1b42d592eb72db7339934aa26fd6f82dc189ecff6cfbaec16ac661"
+    },
+    {
+      "path": "sdk/ontology/actions/recordResearchInfluence.ts",
+      "sha256": "0f4f21c7f0815b867f200de9761aff924c277dd07f8f1ed5e052cdf6a4ab4cbf"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "749dabd610eb6ac592afa580302da89e92cb889e34cf49baefe6692cba3145fc"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "9f4ab7e88cd962cdceaef5004b3e9651de992ab636c295df420b73ee62d70e1a"
+    },
+    {
+      "path": "sdk/ontology/objects/CalibrationReport.ts",
+      "sha256": "8e3376a975cc1764db77db05b0a6a208bd256dc659502cd90cd20425b6adbd4a"
+    },
+    {
+      "path": "sdk/ontology/objects/ForecastDistribution.ts",
+      "sha256": "491bd71a56f7fdd85c9115bed49753bf4c8b6a33bab443f54a6739eb4461ba5e"
+    },
+    {
+      "path": "sdk/ontology/objects/ModelUpdateAttestation.ts",
+      "sha256": "426bf98d72d02a2e45628536fcd2ab49adf91a15360a352e7e324b6f4a8f6ff6"
+    },
+    {
+      "path": "sdk/ontology/objects/PromotionDecision.ts",
+      "sha256": "5221b58392729050f35dc5f677ab0fff6146a420a933ee581c92d792c027c32d"
+    },
+    {
+      "path": "sdk/ontology/objects/ResearchInfluenceObservation.ts",
+      "sha256": "9afd12fb2a773e7846bd176832863f6458c1a4236d47e283547d3f4df1444d24"
+    },
+    {
+      "path": "sdk/ontology/objects/SeriesObservation.ts",
+      "sha256": "6632ebc7cbda8444996c15266093efc29a1d4e7477a18ad296f14b2e4c9a55a4"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
