@@ -17,24 +17,39 @@ import type {
 
 export namespace PromotionDecision {
   export type PropertyKeys =
+    | 'artifactId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'decidedAt'
-    | 'decision'
     | 'decisionId'
+    | 'decisionOutcome'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'modelVersion'
-    | 'operatorId'
+    | 'isFinal'
+    | 'ontologyVerificationState'
     | 'rationale'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly decidingPromotions: ModelUpdateAttestation.ObjectSet;
+    readonly promotedAttestations: ModelUpdateAttestation.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ArtifactId'
+     */
+    readonly artifactId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,15 +65,15 @@ export namespace PromotionDecision {
     /**
      *   property status: active
      *
-     *   display name: 'Decision'
-     */
-    readonly decision: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'DecisionId'
      */
     readonly decisionId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'DecisionOutcome'
+     */
+    readonly decisionOutcome: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +95,27 @@ export namespace PromotionDecision {
     /**
      *   property status: active
      *
-     *   display name: 'ModelVersion'
+     *   display name: 'IsFinal'
      */
-    readonly modelVersion: $PropType['string'] | undefined;
+    readonly isFinal: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OperatorId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly operatorId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'Rationale'
      */
     readonly rationale: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface PromotionDecision extends $ObjectTypeDefinition {
     strictProps: PromotionDecision.StrictProps;
     requiredProps: 'decisionId';
     apiName: 'PromotionDecision';
-    description: 'An operator-gated decision to promote or reject a model update based on calibration and skill thresholds.';
+    description: 'An operator-gated decision record determining whether a model or forecast artifact is promoted to production use.';
     displayName: 'Promotion Decision';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,30 @@ export interface PromotionDecision extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      decidingPromotions: $ObjectMetadata.Link<ModelUpdateAttestation, true>;
+      promotedAttestations: $ObjectMetadata.Link<ModelUpdateAttestation, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'decisionId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ArtifactId'
+       */
+      artifactId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,15 +206,15 @@ export interface PromotionDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Decision'
-       */
-      decision: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'DecisionId'
        */
       decisionId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DecisionOutcome'
+       */
+      decisionOutcome: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +236,27 @@ export interface PromotionDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ModelVersion'
+       *   display name: 'IsFinal'
        */
-      modelVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      isFinal: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OperatorId'
+       *   display name: 'OntologyVerificationState'
        */
-      operatorId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'Rationale'
        */
       rationale: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

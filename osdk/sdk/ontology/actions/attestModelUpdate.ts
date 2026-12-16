@@ -17,6 +17,18 @@ export namespace attestModelUpdate {
       nullable: false;
       type: 'string';
     };
+    attestedAt: {
+      displayName: 'AttestedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,20 +59,32 @@ export namespace attestModelUpdate {
       nullable: false;
       type: 'string';
     };
-    hasServerKey: {
-      displayName: 'HasServerKey';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
     influenceId: {
       displayName: 'InfluenceId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
+    isAuthorized: {
+      displayName: 'IsAuthorized';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     modelVersion: {
       displayName: 'ModelVersion';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    operatorId: {
+      displayName: 'OperatorId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -71,11 +95,11 @@ export namespace attestModelUpdate {
       nullable: false;
       type: 'string';
     };
-    signedAt: {
-      displayName: 'SignedAt';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -89,19 +113,17 @@ export namespace attestModelUpdate {
       nullable: false;
       type: 'string';
     };
-    verificationStatus: {
-      displayName: 'VerificationStatus';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
   };
 
   /**
-   * Create a verifiable attestation that a model update passed calibration and promotion gates, with no server-held signing key.
+   * Records an operator-gated attestation authorizing a model version update without server-held signing keys.
    */
   export interface Params {
     readonly attestationId: ActionParam.PrimitiveType<'string'>;
+
+    readonly attestedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -113,27 +135,29 @@ export namespace attestModelUpdate {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hasServerKey?: ActionParam.PrimitiveType<'boolean'> | null;
-
     readonly influenceId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly isAuthorized?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly modelVersion: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly operatorId: ActionParam.PrimitiveType<'string'>;
+
     readonly previousVersion: ActionParam.PrimitiveType<'string'>;
 
-    readonly signedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly verificationStatus?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create a verifiable attestation that a model update passed calibration and promotion gates, with no server-held signing key.
+     * Records an operator-gated attestation authorizing a model version update without server-held signing keys.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: attestModelUpdate.Params,
@@ -148,31 +172,34 @@ export namespace attestModelUpdate {
 }
 
 /**
- * Create a verifiable attestation that a model update passed calibration and promotion gates, with no server-held signing key.
+ * Records an operator-gated attestation authorizing a model version update without server-held signing keys.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} attestationId
+ * @param {ActionParam.PrimitiveType<"timestamp">} [attestedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"string">} [decisionId]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [hasServerKey]
  * @param {ActionParam.PrimitiveType<"string">} [influenceId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isAuthorized]
  * @param {ActionParam.PrimitiveType<"string">} modelVersion
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} operatorId
  * @param {ActionParam.PrimitiveType<"string">} previousVersion
- * @param {ActionParam.PrimitiveType<"timestamp">} signedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} [verificationStatus]
  */
 export interface attestModelUpdate extends ActionDefinition<attestModelUpdate.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'attestModelUpdate';
-    description: 'Create a verifiable attestation that a model update passed calibration and promotion gates, with no server-held signing key.';
+    description: 'Records an operator-gated attestation authorizing a model version update without server-held signing keys.';
     displayName: 'Attest Model Update';
     modifiedEntities: {
       ModelUpdateAttestation: {

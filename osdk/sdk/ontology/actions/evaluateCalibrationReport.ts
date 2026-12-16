@@ -17,11 +17,11 @@ export namespace evaluateCalibrationReport {
       nullable: true;
       type: 'double';
     };
-    calibrationScore: {
-      displayName: 'CalibrationScore';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -59,23 +59,41 @@ export namespace evaluateCalibrationReport {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    passesGate: {
+      displayName: 'PassesGate';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     reportId: {
       displayName: 'ReportId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    scoreValue: {
+      displayName: 'ScoreValue';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
     scoringRule: {
       displayName: 'ScoringRule';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    skillScore: {
-      displayName: 'SkillScore';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,12 +110,12 @@ export namespace evaluateCalibrationReport {
   };
 
   /**
-   * Score a forecast distribution against observed series data using proper scoring rules, computing calibration and skill metrics.
+   * Scores a forecast distribution against realized observations using proper scoring rules and applies the calibration gate.
    */
   export interface Params {
     readonly baselineScore?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly calibrationScore: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -111,11 +129,17 @@ export namespace evaluateCalibrationReport {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly passesGate?: ActionParam.PrimitiveType<'boolean'> | null;
+
     readonly reportId: ActionParam.PrimitiveType<'string'>;
 
-    readonly scoringRule: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly skillScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly scoreValue: ActionParam.PrimitiveType<'double'>;
+
+    readonly scoringRule: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace evaluateCalibrationReport {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Score a forecast distribution against observed series data using proper scoring rules, computing calibration and skill metrics.
+     * Scores a forecast distribution against realized observations using proper scoring rules and applies the calibration gate.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: evaluateCalibrationReport.Params,
@@ -140,30 +164,33 @@ export namespace evaluateCalibrationReport {
 }
 
 /**
- * Score a forecast distribution against observed series data using proper scoring rules, computing calibration and skill metrics.
+ * Scores a forecast distribution against realized observations using proper scoring rules and applies the calibration gate.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"double">} [baselineScore]
- * @param {ActionParam.PrimitiveType<"double">} calibrationScore
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"timestamp">} [evaluatedAt]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} forecastId
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"boolean">} [passesGate]
  * @param {ActionParam.PrimitiveType<"string">} reportId
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} scoreValue
  * @param {ActionParam.PrimitiveType<"string">} scoringRule
- * @param {ActionParam.PrimitiveType<"double">} [skillScore]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface evaluateCalibrationReport extends ActionDefinition<evaluateCalibrationReport.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'evaluateCalibrationReport';
-    description: 'Score a forecast distribution against observed series data using proper scoring rules, computing calibration and skill metrics.';
+    description: 'Scores a forecast distribution against realized observations using proper scoring rules and applies the calibration gate.';
     displayName: 'Evaluate Calibration Report';
     modifiedEntities: {
       CalibrationReport: {

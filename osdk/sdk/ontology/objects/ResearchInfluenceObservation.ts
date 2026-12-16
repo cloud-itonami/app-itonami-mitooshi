@@ -18,6 +18,7 @@ import type {
 export namespace ResearchInfluenceObservation {
   export type PropertyKeys =
     | 'affectedModelVersion'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
@@ -26,12 +27,14 @@ export namespace ResearchInfluenceObservation {
     | 'influenceType'
     | 'isAuditOnly'
     | 'observedAt'
-    | 'sourceReference'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceProvenance'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly trackingInfluences: ModelUpdateAttestation.ObjectSet;
+    readonly influencedAttestations: ModelUpdateAttestation.ObjectSet;
   }
 
   export interface Props {
@@ -41,6 +44,12 @@ export namespace ResearchInfluenceObservation {
      *   display name: 'AffectedModelVersion'
      */
     readonly affectedModelVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +101,21 @@ export namespace ResearchInfluenceObservation {
     /**
      *   property status: active
      *
-     *   display name: 'SourceReference'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceReference: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceProvenance'
+     */
+    readonly sourceProvenance: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,13 +167,13 @@ export interface ResearchInfluenceObservation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      trackingInfluences: $ObjectMetadata.Link<ModelUpdateAttestation, true>;
+      influencedAttestations: $ObjectMetadata.Link<ModelUpdateAttestation, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'influenceId';
@@ -164,6 +185,12 @@ export interface ResearchInfluenceObservation extends $ObjectTypeDefinition {
        *   display name: 'AffectedModelVersion'
        */
       affectedModelVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +242,21 @@ export interface ResearchInfluenceObservation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceReference'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceReference: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceProvenance'
+       */
+      sourceProvenance: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

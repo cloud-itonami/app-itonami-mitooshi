@@ -3,6 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SeriesObservation } from './SeriesObservation.js';
 import type { CalibrationReport } from './CalibrationReport.js';
+import type { ModelUpdateAttestation } from './ModelUpdateAttestation.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,28 +19,43 @@ import type {
 
 export namespace ForecastDistribution {
   export type PropertyKeys =
+    | 'attestationId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'distributionType'
     | 'egressPermitted'
     | 'executionMode'
     | 'forecastId'
+    | 'generatedAt'
     | 'governanceStatus'
-    | 'horizonDays'
-    | 'informationBoundary'
-    | 'isPublished'
+    | 'horizonTimestamp'
     | 'modelVersion'
-    | 'observationId'
+    | 'ontologyVerificationState'
     | 'reportId'
+    | 'repositoryAnchorId'
+    | 'targetSeriesKey'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly evaluatedForecast: $SingleLinkAccessor<CalibrationReport>;
-    readonly evaluatingForecasts: SeriesObservation.ObjectSet;
-    readonly fedForecast: $SingleLinkAccessor<SeriesObservation>;
+    readonly attestations: $SingleLinkAccessor<ModelUpdateAttestation>;
+    readonly calibrationReports: $SingleLinkAccessor<CalibrationReport>;
+    readonly targetObservations: SeriesObservation.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AttestationId'
+     */
+    readonly attestationId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,27 +89,21 @@ export namespace ForecastDistribution {
     /**
      *   property status: active
      *
+     *   display name: 'GeneratedAt'
+     */
+    readonly generatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'HorizonDays'
+     *   display name: 'HorizonTimestamp'
      */
-    readonly horizonDays: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'InformationBoundary'
-     */
-    readonly informationBoundary: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'IsPublished'
-     */
-    readonly isPublished: $PropType['boolean'] | undefined;
+    readonly horizonTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -103,15 +113,27 @@ export namespace ForecastDistribution {
     /**
      *   property status: active
      *
-     *   display name: 'ObservationId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly observationId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ReportId'
      */
     readonly reportId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSeriesKey'
+     */
+    readonly targetSeriesKey: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -154,7 +176,7 @@ export interface ForecastDistribution extends $ObjectTypeDefinition {
     strictProps: ForecastDistribution.StrictProps;
     requiredProps: 'forecastId';
     apiName: 'ForecastDistribution';
-    description: 'A probabilistic distribution forecast produced by a model, never asserted as a point estimate.';
+    description: 'A probabilistic forecast represented as a distribution rather than a point estimate, used for resilience analysis.';
     displayName: 'Forecast Distribution';
     icon: {
       type: 'blueprint';
@@ -163,20 +185,32 @@ export interface ForecastDistribution extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      evaluatedForecast: $ObjectMetadata.Link<CalibrationReport, false>;
-      evaluatingForecasts: $ObjectMetadata.Link<SeriesObservation, true>;
-      fedForecast: $ObjectMetadata.Link<SeriesObservation, false>;
+      attestations: $ObjectMetadata.Link<ModelUpdateAttestation, false>;
+      calibrationReports: $ObjectMetadata.Link<CalibrationReport, false>;
+      targetObservations: $ObjectMetadata.Link<SeriesObservation, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'forecastId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AttestationId'
+       */
+      attestationId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,27 +244,21 @@ export interface ForecastDistribution extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GeneratedAt'
+       */
+      generatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'HorizonDays'
+       *   display name: 'HorizonTimestamp'
        */
-      horizonDays: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'InformationBoundary'
-       */
-      informationBoundary: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'IsPublished'
-       */
-      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      horizonTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,15 +268,27 @@ export interface ForecastDistribution extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ObservationId'
+       *   display name: 'OntologyVerificationState'
        */
-      observationId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ReportId'
        */
       reportId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSeriesKey'
+       */
+      targetSeriesKey: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

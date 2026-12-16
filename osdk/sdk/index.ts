@@ -14,7 +14,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   CalibrationReport,
   ForecastDistribution,
+  RepositoryAnchor,
   ModelUpdateAttestation,
+  SekaiShushuDomain,
   PromotionDecision,
   ResearchInfluenceObservation,
   SeriesObservation,

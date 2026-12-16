@@ -17,6 +17,12 @@ export namespace recordResearchInfluence {
       nullable: false;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -65,8 +71,20 @@ export namespace recordResearchInfluence {
       nullable: true;
       type: 'timestamp';
     };
-    sourceReference: {
-      displayName: 'SourceReference';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceProvenance: {
+      displayName: 'SourceProvenance';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,10 +104,12 @@ export namespace recordResearchInfluence {
   };
 
   /**
-   * Log an audit-only observation of how research findings influenced a model update, with mandatory provenance.
+   * Captures an audit-only observation of how research provenance influenced a model update, enforcing never-a-person constraints.
    */
   export interface Params {
     readonly affectedModelVersion: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,7 +127,11 @@ export namespace recordResearchInfluence {
 
     readonly observedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly sourceReference: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceProvenance: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace recordResearchInfluence {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Log an audit-only observation of how research findings influenced a model update, with mandatory provenance.
+     * Captures an audit-only observation of how research provenance influenced a model update, enforcing never-a-person constraints.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordResearchInfluence.Params,
@@ -132,13 +156,14 @@ export namespace recordResearchInfluence {
 }
 
 /**
- * Log an audit-only observation of how research findings influenced a model update, with mandatory provenance.
+ * Captures an audit-only observation of how research provenance influenced a model update, enforcing never-a-person constraints.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} affectedModelVersion
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
@@ -147,14 +172,16 @@ export namespace recordResearchInfluence {
  * @param {ActionParam.PrimitiveType<"string">} influenceType
  * @param {ActionParam.PrimitiveType<"boolean">} [isAuditOnly]
  * @param {ActionParam.PrimitiveType<"timestamp">} [observedAt]
- * @param {ActionParam.PrimitiveType<"string">} sourceReference
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceProvenance
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordResearchInfluence extends ActionDefinition<recordResearchInfluence.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordResearchInfluence';
-    description: 'Log an audit-only observation of how research findings influenced a model update, with mandatory provenance.';
+    description: 'Captures an audit-only observation of how research provenance influenced a model update, enforcing never-a-person constraints.';
     displayName: 'Record Research Influence';
     modifiedEntities: {
       ResearchInfluenceObservation: {

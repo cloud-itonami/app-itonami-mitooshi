@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { ForecastDistribution } from './ForecastDistribution.js';
 import type { PromotionDecision } from './PromotionDecision.js';
 import type { ResearchInfluenceObservation } from './ResearchInfluenceObservation.js';
 import type {
@@ -19,23 +20,27 @@ import type {
 export namespace ModelUpdateAttestation {
   export type PropertyKeys =
     | 'attestationId'
+    | 'attestedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'decisionId'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hasServerKey'
     | 'influenceId'
+    | 'isAuthorized'
     | 'modelVersion'
+    | 'ontologyVerificationState'
+    | 'operatorId'
     | 'previousVersion'
-    | 'signedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'verificationStatus';
+    | 'validationDigest';
 
   export interface Links {
-    readonly decidedAttestation: $SingleLinkAccessor<PromotionDecision>;
-    readonly influencedAttestation: $SingleLinkAccessor<ResearchInfluenceObservation>;
+    readonly attestedForecasts: ForecastDistribution.ObjectSet;
+    readonly influenceObservations: $SingleLinkAccessor<ResearchInfluenceObservation>;
+    readonly promotionDecisions: $SingleLinkAccessor<PromotionDecision>;
   }
 
   export interface Props {
@@ -45,6 +50,18 @@ export namespace ModelUpdateAttestation {
      *   display name: 'AttestationId'
      */
     readonly attestationId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'AttestedAt'
+     */
+    readonly attestedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -78,15 +95,15 @@ export namespace ModelUpdateAttestation {
     /**
      *   property status: active
      *
-     *   display name: 'HasServerKey'
-     */
-    readonly hasServerKey: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'InfluenceId'
      */
     readonly influenceId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsAuthorized'
+     */
+    readonly isAuthorized: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -96,15 +113,27 @@ export namespace ModelUpdateAttestation {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OperatorId'
+     */
+    readonly operatorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PreviousVersion'
      */
     readonly previousVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SignedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly signedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -117,12 +146,6 @@ export namespace ModelUpdateAttestation {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VerificationStatus'
-     */
-    readonly verificationStatus: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -153,7 +176,7 @@ export interface ModelUpdateAttestation extends $ObjectTypeDefinition {
     strictProps: ModelUpdateAttestation.StrictProps;
     requiredProps: 'attestationId';
     apiName: 'ModelUpdateAttestation';
-    description: 'A cryptographically verifiable attestation that a model update occurred through proper calibration and promotion gates.';
+    description: 'An operator-gated attestation that a model update has been reviewed and authorized without server-held signing keys.';
     displayName: 'Model Update Attestation';
     icon: {
       type: 'blueprint';
@@ -162,14 +185,15 @@ export interface ModelUpdateAttestation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      decidedAttestation: $ObjectMetadata.Link<PromotionDecision, false>;
-      influencedAttestation: $ObjectMetadata.Link<ResearchInfluenceObservation, false>;
+      attestedForecasts: $ObjectMetadata.Link<ForecastDistribution, true>;
+      influenceObservations: $ObjectMetadata.Link<ResearchInfluenceObservation, false>;
+      promotionDecisions: $ObjectMetadata.Link<PromotionDecision, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'attestationId';
@@ -181,6 +205,18 @@ export interface ModelUpdateAttestation extends $ObjectTypeDefinition {
        *   display name: 'AttestationId'
        */
       attestationId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'AttestedAt'
+       */
+      attestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -214,15 +250,15 @@ export interface ModelUpdateAttestation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HasServerKey'
-       */
-      hasServerKey: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'InfluenceId'
        */
       influenceId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsAuthorized'
+       */
+      isAuthorized: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -232,15 +268,27 @@ export interface ModelUpdateAttestation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OperatorId'
+       */
+      operatorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PreviousVersion'
        */
       previousVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SignedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      signedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -253,12 +301,6 @@ export interface ModelUpdateAttestation extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VerificationStatus'
-       */
-      verificationStatus: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.ModelUpdateAttestation';
     status: 'ACTIVE';

@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace generateForecastDistribution {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    attestationId: {
+      displayName: 'AttestationId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,38 +53,32 @@ export namespace generateForecastDistribution {
       nullable: false;
       type: 'string';
     };
+    generatedAt: {
+      displayName: 'GeneratedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    horizonDays: {
-      displayName: 'HorizonDays';
+    horizonTimestamp: {
+      displayName: 'HorizonTimestamp';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
-    };
-    informationBoundary: {
-      displayName: 'InformationBoundary';
-      multiplicity: false;
-      nullable: true;
       type: 'timestamp';
-    };
-    isPublished: {
-      displayName: 'IsPublished';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
     };
     modelVersion: {
       displayName: 'ModelVersion';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    observationId: {
-      displayName: 'ObservationId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -81,6 +87,18 @@ export namespace generateForecastDistribution {
       displayName: 'ReportId';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    targetSeriesKey: {
+      displayName: 'TargetSeriesKey';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -98,9 +116,13 @@ export namespace generateForecastDistribution {
   };
 
   /**
-   * Produce a new probabilistic distribution forecast from a model version, recording the information boundary and horizon.
+   * Produces a probabilistic forecast distribution from calibrated model parameters and historical observations.
    */
   export interface Params {
+    readonly attestationId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly distributionType: ActionParam.PrimitiveType<'string'>;
@@ -111,19 +133,21 @@ export namespace generateForecastDistribution {
 
     readonly forecastId: ActionParam.PrimitiveType<'string'>;
 
+    readonly generatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly horizonDays: ActionParam.PrimitiveType<'integer'>;
+    readonly horizonTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly informationBoundary?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly modelVersion?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly modelVersion: ActionParam.PrimitiveType<'string'>;
-
-    readonly observationId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly reportId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly targetSeriesKey: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -133,7 +157,7 @@ export namespace generateForecastDistribution {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Produce a new probabilistic distribution forecast from a model version, recording the information boundary and horizon.
+     * Produces a probabilistic forecast distribution from calibrated model parameters and historical observations.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: generateForecastDistribution.Params,
@@ -148,31 +172,34 @@ export namespace generateForecastDistribution {
 }
 
 /**
- * Produce a new probabilistic distribution forecast from a model version, recording the information boundary and horizon.
+ * Produces a probabilistic forecast distribution from calibrated model parameters and historical observations.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [attestationId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"string">} distributionType
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} forecastId
+ * @param {ActionParam.PrimitiveType<"timestamp">} [generatedAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} horizonDays
- * @param {ActionParam.PrimitiveType<"timestamp">} [informationBoundary]
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"string">} modelVersion
- * @param {ActionParam.PrimitiveType<"string">} [observationId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} horizonTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [modelVersion]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} [reportId]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} targetSeriesKey
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface generateForecastDistribution extends ActionDefinition<generateForecastDistribution.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'generateForecastDistribution';
-    description: 'Produce a new probabilistic distribution forecast from a model version, recording the information boundary and horizon.';
+    description: 'Produces a probabilistic forecast distribution from calibrated model parameters and historical observations.';
     displayName: 'Generate Forecast Distribution';
     modifiedEntities: {
       ForecastDistribution: {
