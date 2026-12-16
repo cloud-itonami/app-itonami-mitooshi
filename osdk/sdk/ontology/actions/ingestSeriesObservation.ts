@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace ingestSeriesObservation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,11 +53,17 @@ export namespace ingestSeriesObservation {
       nullable: false;
       type: 'timestamp';
     };
-    ingestSource: {
-      displayName: 'IngestSource';
+    ingestedAt: {
+      displayName: 'IngestedAt';
       multiplicity: false;
       nullable: true;
-      type: 'string';
+      type: 'timestamp';
+    };
+    isVerified: {
+      displayName: 'IsVerified';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
     };
     observationId: {
       displayName: 'ObservationId';
@@ -59,17 +71,23 @@ export namespace ingestSeriesObservation {
       nullable: false;
       type: 'string';
     };
-    observationTimestamp: {
-      displayName: 'ObservationTimestamp';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
     observedValue: {
       displayName: 'ObservedValue';
       multiplicity: false;
       nullable: false;
       type: 'double';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     seriesKey: {
       displayName: 'SeriesKey';
@@ -92,9 +110,11 @@ export namespace ingestSeriesObservation {
   };
 
   /**
-   * Record a new time-series observation with its information boundary timestamp, enforcing that the observation occurs strictly after the forecast boundary.
+   * Records a new time-series observation with information-boundary validation to prevent lookahead bias.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -107,13 +127,17 @@ export namespace ingestSeriesObservation {
 
     readonly informationBoundary: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly ingestSource?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ingestedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly observationId: ActionParam.PrimitiveType<'string'>;
 
-    readonly observationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
-
     readonly observedValue: ActionParam.PrimitiveType<'double'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly seriesKey: ActionParam.PrimitiveType<'string'>;
 
@@ -125,7 +149,7 @@ export namespace ingestSeriesObservation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a new time-series observation with its information boundary timestamp, enforcing that the observation occurs strictly after the forecast boundary.
+     * Records a new time-series observation with information-boundary validation to prevent lookahead bias.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: ingestSeriesObservation.Params,
@@ -140,22 +164,25 @@ export namespace ingestSeriesObservation {
 }
 
 /**
- * Record a new time-series observation with its information boundary timestamp, enforcing that the observation occurs strictly after the forecast boundary.
+ * Records a new time-series observation with information-boundary validation to prevent lookahead bias.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} [forecastId]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} informationBoundary
- * @param {ActionParam.PrimitiveType<"string">} [ingestSource]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [ingestedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
  * @param {ActionParam.PrimitiveType<"string">} observationId
- * @param {ActionParam.PrimitiveType<"timestamp">} [observationTimestamp]
  * @param {ActionParam.PrimitiveType<"double">} observedValue
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} seriesKey
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -163,7 +190,7 @@ export namespace ingestSeriesObservation {
 export interface ingestSeriesObservation extends ActionDefinition<ingestSeriesObservation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'ingestSeriesObservation';
-    description: 'Record a new time-series observation with its information boundary timestamp, enforcing that the observation occurs strictly after the forecast boundary.';
+    description: 'Records a new time-series observation with information-boundary validation to prevent lookahead bias.';
     displayName: 'Ingest Series Observation';
     modifiedEntities: {
       SeriesObservation: {

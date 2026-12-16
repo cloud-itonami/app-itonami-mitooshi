@@ -2,7 +2,7 @@
   "actionTypes": {
     "attest-model-update": {
       "apiName": "attest-model-update",
-      "description": "Create a verifiable attestation that a model update passed calibration and promotion gates, with no server-held signing key.",
+      "description": "Records an operator-gated attestation authorizing a model version update without server-held signing keys.",
       "displayName": "Attest Model Update",
       "operations": [
         {
@@ -18,6 +18,24 @@
           "description": "",
           "displayName": "AttestationId",
           "required": true,
+          "typeClasses": []
+        },
+        "attestedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "AttestedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -109,21 +127,21 @@
             }
           }
         },
-        "hasServerKey": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "HasServerKey",
-          "required": false,
-          "typeClasses": []
-        },
         "influenceId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "InfluenceId",
+          "required": false,
+          "typeClasses": []
+        },
+        "isAuthorized": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsAuthorized",
           "required": false,
           "typeClasses": []
         },
@@ -136,6 +154,24 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "operatorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OperatorId",
+          "required": true,
+          "typeClasses": []
+        },
         "previousVersion": {
           "dataType": {
             "type": "string"
@@ -145,13 +181,13 @@
           "required": true,
           "typeClasses": []
         },
-        "signedAt": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "SignedAt",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -171,15 +207,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "verificationStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "VerificationStatus",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.attest-model-update",
@@ -187,7 +214,7 @@
     },
     "evaluate-calibration-report": {
       "apiName": "evaluate-calibration-report",
-      "description": "Score a forecast distribution against observed series data using proper scoring rules, computing calibration and skill metrics.",
+      "description": "Scores a forecast distribution against realized observations using proper scoring rules and applies the calibration gate.",
       "displayName": "Evaluate Calibration Report",
       "operations": [
         {
@@ -205,13 +232,13 @@
           "required": false,
           "typeClasses": []
         },
-        "calibrationScore": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CalibrationScore",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -312,12 +339,48 @@
             }
           }
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "passesGate": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "PassesGate",
+          "required": false,
+          "typeClasses": []
+        },
         "reportId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "ReportId",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "scoreValue": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ScoreValue",
           "required": true,
           "typeClasses": []
         },
@@ -328,15 +391,6 @@
           "description": "",
           "displayName": "ScoringRule",
           "required": true,
-          "typeClasses": []
-        },
-        "skillScore": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "SkillScore",
-          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -363,7 +417,7 @@
     },
     "generate-forecast-distribution": {
       "apiName": "generate-forecast-distribution",
-      "description": "Produce a new probabilistic distribution forecast from a model version, recording the information boundary and horizon.",
+      "description": "Produces a probabilistic forecast distribution from calibrated model parameters and historical observations.",
       "displayName": "Generate Forecast Distribution",
       "operations": [
         {
@@ -372,6 +426,24 @@
         }
       ],
       "parameters": {
+        "attestationId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "AttestationId",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -435,6 +507,15 @@
           "required": true,
           "typeClasses": []
         },
+        "generatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "GeneratedAt",
+          "required": false,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -470,31 +551,13 @@
             }
           }
         },
-        "horizonDays": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "HorizonDays",
-          "required": true,
-          "typeClasses": []
-        },
-        "informationBoundary": {
+        "horizonTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "InformationBoundary",
-          "required": false,
-          "typeClasses": []
-        },
-        "isPublished": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsPublished",
-          "required": false,
+          "displayName": "HorizonTimestamp",
+          "required": true,
           "typeClasses": []
         },
         "modelVersion": {
@@ -503,15 +566,15 @@
           },
           "description": "",
           "displayName": "ModelVersion",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
-        "observationId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ObservationId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -522,6 +585,24 @@
           "description": "",
           "displayName": "ReportId",
           "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "targetSeriesKey": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TargetSeriesKey",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -548,7 +629,7 @@
     },
     "ingest-series-observation": {
       "apiName": "ingest-series-observation",
-      "description": "Record a new time-series observation with its information boundary timestamp, enforcing that the observation occurs strictly after the forecast boundary.",
+      "description": "Records a new time-series observation with information-boundary validation to prevent lookahead bias.",
       "displayName": "Ingest Series Observation",
       "operations": [
         {
@@ -557,6 +638,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -655,12 +745,21 @@
           "required": true,
           "typeClasses": []
         },
-        "ingestSource": {
+        "ingestedAt": {
           "dataType": {
-            "type": "string"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "IngestSource",
+          "displayName": "IngestedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "isVerified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsVerified",
           "required": false,
           "typeClasses": []
         },
@@ -673,15 +772,6 @@
           "required": true,
           "typeClasses": []
         },
-        "observationTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "ObservationTimestamp",
-          "required": false,
-          "typeClasses": []
-        },
         "observedValue": {
           "dataType": {
             "type": "double"
@@ -689,6 +779,24 @@
           "description": "",
           "displayName": "ObservedValue",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "seriesKey": {
@@ -724,7 +832,7 @@
     },
     "record-promotion-decision": {
       "apiName": "record-promotion-decision",
-      "description": "Log an operator-gated decision to promote or reject a model update based on calibration and skill thresholds.",
+      "description": "Logs an operator-gated decision to promote, reject, or defer an artifact for production use.",
       "displayName": "Record Promotion Decision",
       "operations": [
         {
@@ -733,6 +841,24 @@
         }
       ],
       "parameters": {
+        "artifactId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ArtifactId",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -751,21 +877,21 @@
           "required": false,
           "typeClasses": []
         },
-        "decision": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Decision",
-          "required": true,
-          "typeClasses": []
-        },
         "decisionId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "DecisionId",
+          "required": true,
+          "typeClasses": []
+        },
+        "decisionOutcome": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DecisionOutcome",
           "required": true,
           "typeClasses": []
         },
@@ -840,21 +966,21 @@
             }
           }
         },
-        "modelVersion": {
+        "isFinal": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "ModelVersion",
-          "required": true,
+          "displayName": "IsFinal",
+          "required": false,
           "typeClasses": []
         },
-        "operatorId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OperatorId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -865,6 +991,15 @@
           "description": "",
           "displayName": "Rationale",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -891,7 +1026,7 @@
     },
     "record-research-influence": {
       "apiName": "record-research-influence",
-      "description": "Log an audit-only observation of how research findings influenced a model update, with mandatory provenance.",
+      "description": "Captures an audit-only observation of how research provenance influenced a model update, enforcing never-a-person constraints.",
       "displayName": "Record Research Influence",
       "operations": [
         {
@@ -907,6 +1042,15 @@
           "description": "",
           "displayName": "AffectedModelVersion",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -1025,12 +1169,30 @@
           "required": false,
           "typeClasses": []
         },
-        "sourceReference": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceReference",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceProvenance": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceProvenance",
           "required": true,
           "typeClasses": []
         },
@@ -1059,117 +1221,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-mitooshi under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CalibrationReport": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1178,10 +1332,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "evaluatingReports",
+          "apiName": "evaluatedForecasts",
           "cardinality": "MANY",
-          "displayName": "evaluatingReports",
-          "linkTypeRid": "ri.CalibrationReport.calibration-evaluates-forecast.ForecastDistribution",
+          "displayName": "evaluatedForecasts",
+          "linkTypeRid": "ri.CalibrationReport.calibrates-forecast.ForecastDistribution",
           "objectTypeApiName": "ForecastDistribution",
           "status": "ACTIVE"
         }
@@ -1190,7 +1344,7 @@
         "aliases": [],
         "apiName": "CalibrationReport",
         "datasources": [],
-        "description": "Evaluation of a forecast distribution against observed series data using proper scoring rules, verifying calibration and skill against baseline.",
+        "description": "An evaluation artifact scoring a forecast distribution against realized observations using proper scoring rules.",
         "displayName": "Calibration Report",
         "icon": {
           "color": "#2D72D2",
@@ -1212,12 +1366,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "calibrationScore": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "CalibrationScore",
-            "rid": "ri.CalibrationReport.calibrationScore",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CalibrationReport.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1296,6 +1450,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CalibrationReport.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "passesGate": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "PassesGate",
+            "rid": "ri.CalibrationReport.passesGate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "reportId": {
             "dataType": {
               "type": "string"
@@ -1308,24 +1486,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "scoringRule": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ScoringRule",
-            "rid": "ri.CalibrationReport.scoringRule",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CalibrationReport.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "skillScore": {
+          "scoreValue": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "SkillScore",
-            "rid": "ri.CalibrationReport.skillScore",
+            "displayName": "ScoreValue",
+            "rid": "ri.CalibrationReport.scoreValue",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "scoringRule": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ScoringRule",
+            "rid": "ri.CalibrationReport.scoringRule",
             "status": {
               "type": "active"
             },
@@ -1366,7 +1556,7 @@
     "ForecastDistribution": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1375,29 +1565,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "evaluatingForecasts",
+          "apiName": "targetObservations",
           "cardinality": "MANY",
-          "displayName": "evaluatingForecasts",
-          "linkTypeRid": "ri.ForecastDistribution.forecast-evaluates-observation.SeriesObservation",
+          "displayName": "targetObservations",
+          "linkTypeRid": "ri.ForecastDistribution.forecast-for-series.SeriesObservation",
           "objectTypeApiName": "SeriesObservation",
           "status": "ACTIVE"
         },
         {
-          "apiName": "evaluatedForecast",
+          "apiName": "calibrationReports",
           "cardinality": "ONE",
-          "displayName": "evaluatedForecast",
+          "displayName": "calibrationReports",
           "foreignKeyPropertyApiName": "reportId",
-          "linkTypeRid": "ri.CalibrationReport.calibration-evaluates-forecast.ForecastDistribution",
+          "linkTypeRid": "ri.CalibrationReport.calibrates-forecast.ForecastDistribution",
           "objectTypeApiName": "CalibrationReport",
           "status": "ACTIVE"
         },
         {
-          "apiName": "fedForecast",
+          "apiName": "attestations",
           "cardinality": "ONE",
-          "displayName": "fedForecast",
-          "foreignKeyPropertyApiName": "observationId",
-          "linkTypeRid": "ri.SeriesObservation.observation-feeds-forecast.ForecastDistribution",
-          "objectTypeApiName": "SeriesObservation",
+          "displayName": "attestations",
+          "foreignKeyPropertyApiName": "attestationId",
+          "linkTypeRid": "ri.ModelUpdateAttestation.attests-model-update.ForecastDistribution",
+          "objectTypeApiName": "ModelUpdateAttestation",
           "status": "ACTIVE"
         }
       ],
@@ -1405,7 +1595,7 @@
         "aliases": [],
         "apiName": "ForecastDistribution",
         "datasources": [],
-        "description": "A probabilistic distribution forecast produced by a model, never asserted as a point estimate.",
+        "description": "A probabilistic forecast represented as a distribution rather than a point estimate, used for resilience analysis.",
         "displayName": "Forecast Distribution",
         "icon": {
           "color": "#2D72D2",
@@ -1415,6 +1605,30 @@
         "pluralDisplayName": "",
         "primaryKey": "forecastId",
         "properties": {
+          "attestationId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "AttestationId",
+            "rid": "ri.ForecastDistribution.attestationId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ForecastDistribution.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1475,6 +1689,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "generatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "GeneratedAt",
+            "rid": "ri.ForecastDistribution.generatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1487,36 +1713,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "horizonDays": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "HorizonDays",
-            "rid": "ri.ForecastDistribution.horizonDays",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "informationBoundary": {
+          "horizonTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "InformationBoundary",
-            "rid": "ri.ForecastDistribution.informationBoundary",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isPublished": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsPublished",
-            "rid": "ri.ForecastDistribution.isPublished",
+            "displayName": "HorizonTimestamp",
+            "rid": "ri.ForecastDistribution.horizonTimestamp",
             "status": {
               "type": "active"
             },
@@ -1535,12 +1737,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "observationId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ObservationId",
-            "rid": "ri.ForecastDistribution.observationId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ForecastDistribution.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1553,6 +1755,30 @@
             },
             "displayName": "ReportId",
             "rid": "ri.ForecastDistribution.reportId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ForecastDistribution.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "targetSeriesKey": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TargetSeriesKey",
+            "rid": "ri.ForecastDistribution.targetSeriesKey",
             "status": {
               "type": "active"
             },
@@ -1593,7 +1819,7 @@
     "ModelUpdateAttestation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1602,20 +1828,28 @@
       },
       "linkTypes": [
         {
-          "apiName": "decidedAttestation",
+          "apiName": "attestedForecasts",
+          "cardinality": "MANY",
+          "displayName": "attestedForecasts",
+          "linkTypeRid": "ri.ModelUpdateAttestation.attests-model-update.ForecastDistribution",
+          "objectTypeApiName": "ForecastDistribution",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "promotionDecisions",
           "cardinality": "ONE",
-          "displayName": "decidedAttestation",
+          "displayName": "promotionDecisions",
           "foreignKeyPropertyApiName": "decisionId",
-          "linkTypeRid": "ri.PromotionDecision.promotion-decides-model-update.ModelUpdateAttestation",
+          "linkTypeRid": "ri.PromotionDecision.promotes-artifact.ModelUpdateAttestation",
           "objectTypeApiName": "PromotionDecision",
           "status": "ACTIVE"
         },
         {
-          "apiName": "influencedAttestation",
+          "apiName": "influenceObservations",
           "cardinality": "ONE",
-          "displayName": "influencedAttestation",
+          "displayName": "influenceObservations",
           "foreignKeyPropertyApiName": "influenceId",
-          "linkTypeRid": "ri.ResearchInfluenceObservation.influence-tracks-model-version.ModelUpdateAttestation",
+          "linkTypeRid": "ri.ResearchInfluenceObservation.influences-model.ModelUpdateAttestation",
           "objectTypeApiName": "ResearchInfluenceObservation",
           "status": "ACTIVE"
         }
@@ -1624,7 +1858,7 @@
         "aliases": [],
         "apiName": "ModelUpdateAttestation",
         "datasources": [],
-        "description": "A cryptographically verifiable attestation that a model update occurred through proper calibration and promotion gates.",
+        "description": "An operator-gated attestation that a model update has been reviewed and authorized without server-held signing keys.",
         "displayName": "Model Update Attestation",
         "icon": {
           "color": "#2D72D2",
@@ -1640,6 +1874,30 @@
             },
             "displayName": "AttestationId",
             "rid": "ri.ModelUpdateAttestation.attestationId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "attestedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "AttestedAt",
+            "rid": "ri.ModelUpdateAttestation.attestedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ModelUpdateAttestation.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1706,24 +1964,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "hasServerKey": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "HasServerKey",
-            "rid": "ri.ModelUpdateAttestation.hasServerKey",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "influenceId": {
             "dataType": {
               "type": "string"
             },
             "displayName": "InfluenceId",
             "rid": "ri.ModelUpdateAttestation.influenceId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isAuthorized": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsAuthorized",
+            "rid": "ri.ModelUpdateAttestation.isAuthorized",
             "status": {
               "type": "active"
             },
@@ -1742,6 +2000,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ModelUpdateAttestation.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "operatorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OperatorId",
+            "rid": "ri.ModelUpdateAttestation.operatorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "previousVersion": {
             "dataType": {
               "type": "string"
@@ -1754,12 +2036,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "signedAt": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "SignedAt",
-            "rid": "ri.ModelUpdateAttestation.signedAt",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ModelUpdateAttestation.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1789,18 +2071,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "verificationStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "VerificationStatus",
-            "rid": "ri.ModelUpdateAttestation.verificationStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.ModelUpdateAttestation",
@@ -1812,7 +2082,7 @@
     "PromotionDecision": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1821,10 +2091,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "decidingPromotions",
+          "apiName": "promotedAttestations",
           "cardinality": "MANY",
-          "displayName": "decidingPromotions",
-          "linkTypeRid": "ri.PromotionDecision.promotion-decides-model-update.ModelUpdateAttestation",
+          "displayName": "promotedAttestations",
+          "linkTypeRid": "ri.PromotionDecision.promotes-artifact.ModelUpdateAttestation",
           "objectTypeApiName": "ModelUpdateAttestation",
           "status": "ACTIVE"
         }
@@ -1833,7 +2103,7 @@
         "aliases": [],
         "apiName": "PromotionDecision",
         "datasources": [],
-        "description": "An operator-gated decision to promote or reject a model update based on calibration and skill thresholds.",
+        "description": "An operator-gated decision record determining whether a model or forecast artifact is promoted to production use.",
         "displayName": "Promotion Decision",
         "icon": {
           "color": "#2D72D2",
@@ -1843,6 +2113,30 @@
         "pluralDisplayName": "",
         "primaryKey": "decisionId",
         "properties": {
+          "artifactId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ArtifactId",
+            "rid": "ri.PromotionDecision.artifactId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PromotionDecision.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1867,24 +2161,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "decision": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Decision",
-            "rid": "ri.PromotionDecision.decision",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "decisionId": {
             "dataType": {
               "type": "string"
             },
             "displayName": "DecisionId",
             "rid": "ri.PromotionDecision.decisionId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "decisionOutcome": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DecisionOutcome",
+            "rid": "ri.PromotionDecision.decisionOutcome",
             "status": {
               "type": "active"
             },
@@ -1927,24 +2221,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "modelVersion": {
+          "isFinal": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "ModelVersion",
-            "rid": "ri.PromotionDecision.modelVersion",
+            "displayName": "IsFinal",
+            "rid": "ri.PromotionDecision.isFinal",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "operatorId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "OperatorId",
-            "rid": "ri.PromotionDecision.operatorId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PromotionDecision.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1957,6 +2251,18 @@
             },
             "displayName": "Rationale",
             "rid": "ri.PromotionDecision.rationale",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PromotionDecision.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1997,7 +2303,7 @@
     "ResearchInfluenceObservation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2006,10 +2312,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "trackingInfluences",
+          "apiName": "influencedAttestations",
           "cardinality": "MANY",
-          "displayName": "trackingInfluences",
-          "linkTypeRid": "ri.ResearchInfluenceObservation.influence-tracks-model-version.ModelUpdateAttestation",
+          "displayName": "influencedAttestations",
+          "linkTypeRid": "ri.ResearchInfluenceObservation.influences-model.ModelUpdateAttestation",
           "objectTypeApiName": "ModelUpdateAttestation",
           "status": "ACTIVE"
         }
@@ -2034,6 +2340,18 @@
             },
             "displayName": "AffectedModelVersion",
             "rid": "ri.ResearchInfluenceObservation.affectedModelVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ResearchInfluenceObservation.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2136,12 +2454,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceReference": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceReference",
-            "rid": "ri.ResearchInfluenceObservation.sourceReference",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ResearchInfluenceObservation.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ResearchInfluenceObservation.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceProvenance": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceProvenance",
+            "rid": "ri.ResearchInfluenceObservation.sourceProvenance",
             "status": {
               "type": "active"
             },
@@ -2182,7 +2524,7 @@
     "SeriesObservation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2191,20 +2533,30 @@
       },
       "linkTypes": [
         {
-          "apiName": "evaluatedObservations",
+          "apiName": "forecasts",
           "cardinality": "ONE",
-          "displayName": "evaluatedObservations",
+          "displayName": "forecasts",
           "foreignKeyPropertyApiName": "forecastId",
-          "linkTypeRid": "ri.ForecastDistribution.forecast-evaluates-observation.SeriesObservation",
+          "linkTypeRid": "ri.ForecastDistribution.forecast-for-series.SeriesObservation",
           "objectTypeApiName": "ForecastDistribution",
           "status": "ACTIVE"
         },
         {
-          "apiName": "feedingObservations",
-          "cardinality": "MANY",
-          "displayName": "feedingObservations",
-          "linkTypeRid": "ri.SeriesObservation.observation-feeds-forecast.ForecastDistribution",
-          "objectTypeApiName": "ForecastDistribution",
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.mitooshi-forecasting-observatory-to-repository-anchor.SeriesObservation",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.mitooshi-forecasting-observatory-to-canonical-parent.SeriesObservation",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -2212,7 +2564,7 @@
         "aliases": [],
         "apiName": "SeriesObservation",
         "datasources": [],
-        "description": "A time-series data point ingested with an explicit information boundary timestamp, used as ground truth for forecast evaluation.",
+        "description": "A time-series data point ingested with strict information-boundary metadata to prevent lookahead bias.",
         "displayName": "Series Observation",
         "icon": {
           "color": "#2D72D2",
@@ -2222,6 +2574,18 @@
         "pluralDisplayName": "",
         "primaryKey": "observationId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SeriesObservation.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2294,12 +2658,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ingestSource": {
+          "ingestedAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "IngestSource",
-            "rid": "ri.SeriesObservation.ingestSource",
+            "displayName": "IngestedAt",
+            "rid": "ri.SeriesObservation.ingestedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isVerified": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsVerified",
+            "rid": "ri.SeriesObservation.isVerified",
             "status": {
               "type": "active"
             },
@@ -2318,24 +2694,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "observationTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "ObservationTimestamp",
-            "rid": "ri.SeriesObservation.observationTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "observedValue": {
             "dataType": {
               "type": "double"
             },
             "displayName": "ObservedValue",
             "rid": "ri.SeriesObservation.observedValue",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SeriesObservation.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SeriesObservation.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2384,6 +2772,132 @@
         "titleProperty": "observationId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "mitooshiForecastingObservatoryGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "mitooshiForecastingObservatoryGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.mitooshi-forecasting-observatory-to-repository-anchor.SeriesObservation",
+          "objectTypeApiName": "SeriesObservation",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "mitooshiForecastingObservatoryDomainItems",
+          "cardinality": "MANY",
+          "displayName": "mitooshiForecastingObservatoryDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.mitooshi-forecasting-observatory-to-canonical-parent.SeriesObservation",
+          "objectTypeApiName": "SeriesObservation",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
@@ -2394,44 +2908,40 @@
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

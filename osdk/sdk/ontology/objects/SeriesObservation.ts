@@ -2,6 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ForecastDistribution } from './ForecastDistribution.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,26 +19,36 @@ import type {
 
 export namespace SeriesObservation {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'forecastId'
     | 'governanceStatus'
     | 'informationBoundary'
-    | 'ingestSource'
+    | 'ingestedAt'
+    | 'isVerified'
     | 'observationId'
-    | 'observationTimestamp'
     | 'observedValue'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'seriesKey'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly evaluatedObservations: $SingleLinkAccessor<ForecastDistribution>;
-    readonly feedingObservations: ForecastDistribution.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly forecasts: $SingleLinkAccessor<ForecastDistribution>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,9 +88,15 @@ export namespace SeriesObservation {
     /**
      *   property status: active
      *
-     *   display name: 'IngestSource'
+     *   display name: 'IngestedAt'
      */
-    readonly ingestSource: $PropType['string'] | undefined;
+    readonly ingestedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsVerified'
+     */
+    readonly isVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +106,21 @@ export namespace SeriesObservation {
     /**
      *   property status: active
      *
-     *   display name: 'ObservationTimestamp'
-     */
-    readonly observationTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ObservedValue'
      */
     readonly observedValue: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -145,7 +169,7 @@ export interface SeriesObservation extends $ObjectTypeDefinition {
     strictProps: SeriesObservation.StrictProps;
     requiredProps: 'observationId';
     apiName: 'SeriesObservation';
-    description: 'A time-series data point ingested with an explicit information boundary timestamp, used as ground truth for forecast evaluation.';
+    description: 'A time-series data point ingested with strict information-boundary metadata to prevent lookahead bias.';
     displayName: 'Series Observation';
     icon: {
       type: 'blueprint';
@@ -154,19 +178,26 @@ export interface SeriesObservation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      evaluatedObservations: $ObjectMetadata.Link<ForecastDistribution, false>;
-      feedingObservations: $ObjectMetadata.Link<ForecastDistribution, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      forecasts: $ObjectMetadata.Link<ForecastDistribution, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'observationId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,9 +237,15 @@ export interface SeriesObservation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IngestSource'
+       *   display name: 'IngestedAt'
        */
-      ingestSource: $PropertyDef<'string', 'nullable', 'single'>;
+      ingestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsVerified'
+       */
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,15 +255,21 @@ export interface SeriesObservation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ObservationTimestamp'
-       */
-      observationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ObservedValue'
        */
       observedValue: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

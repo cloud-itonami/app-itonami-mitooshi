@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-mitooshi under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objSeriesObservation = defineObject({
   apiName: "SeriesObservation",
   displayName: "Series Observation",
   pluralDisplayName: "Series Observations",
-  description: "A time-series data point ingested with an explicit information boundary timestamp, used as ground truth for forecast evaluation.",
+  description: "A time-series data point ingested with strict information-boundary metadata to prevent lookahead bias.",
   primaryKeyPropertyApiName: "observationId",
   titlePropertyApiName: "observationId",
   implementsInterfaces: interfaceMapping,
@@ -93,13 +137,16 @@ export const objSeriesObservation = defineObject({
     seriesKey: str(),
     observedValue: dbl(),
     informationBoundary: ts(),
-    observationTimestamp: ts(),
-    ingestSource: str(),
+    ingestedAt: ts(),
+    isVerified: bool(),
     forecastId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,23 +156,26 @@ export const objForecastDistribution = defineObject({
   apiName: "ForecastDistribution",
   displayName: "Forecast Distribution",
   pluralDisplayName: "Forecast Distributions",
-  description: "A probabilistic distribution forecast produced by a model, never asserted as a point estimate.",
+  description: "A probabilistic forecast represented as a distribution rather than a point estimate, used for resilience analysis.",
   primaryKeyPropertyApiName: "forecastId",
   titlePropertyApiName: "forecastId",
   implementsInterfaces: interfaceMapping,
   properties: {
     forecastId: str(),
-    modelVersion: str(),
+    targetSeriesKey: str(),
     distributionType: str(),
-    horizonDays: int(),
-    informationBoundary: ts(),
-    isPublished: bool(),
+    horizonTimestamp: ts(),
+    modelVersion: str(),
+    generatedAt: ts(),
     reportId: str(),
-    observationId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    attestationId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -135,7 +185,7 @@ export const objCalibrationReport = defineObject({
   apiName: "CalibrationReport",
   displayName: "Calibration Report",
   pluralDisplayName: "Calibration Reports",
-  description: "Evaluation of a forecast distribution against observed series data using proper scoring rules, verifying calibration and skill against baseline.",
+  description: "An evaluation artifact scoring a forecast distribution against realized observations using proper scoring rules.",
   primaryKeyPropertyApiName: "reportId",
   titlePropertyApiName: "reportId",
   implementsInterfaces: interfaceMapping,
@@ -143,14 +193,46 @@ export const objCalibrationReport = defineObject({
     reportId: str(),
     forecastId: str(),
     scoringRule: str(),
-    calibrationScore: dbl(),
-    skillScore: dbl(),
+    scoreValue: dbl(),
     baselineScore: dbl(),
+    passesGate: bool(),
     evaluatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objModelUpdateAttestation = defineObject({
+  apiName: "ModelUpdateAttestation",
+  displayName: "Model Update Attestation",
+  pluralDisplayName: "Model Update Attestations",
+  description: "An operator-gated attestation that a model update has been reviewed and authorized without server-held signing keys.",
+  primaryKeyPropertyApiName: "attestationId",
+  titlePropertyApiName: "attestationId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    attestationId: str(),
+    modelVersion: str(),
+    previousVersion: str(),
+    operatorId: str(),
+    attestedAt: ts(),
+    isAuthorized: bool(),
+    decisionId: str(),
+    influenceId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -160,21 +242,24 @@ export const objPromotionDecision = defineObject({
   apiName: "PromotionDecision",
   displayName: "Promotion Decision",
   pluralDisplayName: "Promotion Decisions",
-  description: "An operator-gated decision to promote or reject a model update based on calibration and skill thresholds.",
+  description: "An operator-gated decision record determining whether a model or forecast artifact is promoted to production use.",
   primaryKeyPropertyApiName: "decisionId",
   titlePropertyApiName: "decisionId",
   implementsInterfaces: interfaceMapping,
   properties: {
     decisionId: str(),
-    modelVersion: str(),
-    decision: str(),
+    artifactId: str(),
+    decisionOutcome: str(),
     rationale: str(),
     decidedAt: ts(),
-    operatorId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isFinal: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -190,166 +275,189 @@ export const objResearchInfluenceObservation = defineObject({
   implementsInterfaces: interfaceMapping,
   properties: {
     influenceId: str(),
-    sourceReference: str(),
-    affectedModelVersion: str(),
+    sourceProvenance: str(),
     influenceType: str(),
+    affectedModelVersion: str(),
     observedAt: ts(),
     isAuditOnly: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objModelUpdateAttestation = defineObject({
-  apiName: "ModelUpdateAttestation",
-  displayName: "Model Update Attestation",
-  pluralDisplayName: "Model Update Attestations",
-  description: "A cryptographically verifiable attestation that a model update occurred through proper calibration and promotion gates.",
-  primaryKeyPropertyApiName: "attestationId",
-  titlePropertyApiName: "attestationId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    attestationId: str(),
-    modelVersion: str(),
-    previousVersion: str(),
-    signedAt: ts(),
-    hasServerKey: bool(),
-    verificationStatus: str(),
-    decisionId: str(),
-    influenceId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkForecastEvaluatesObservation = defineLink({
-  apiName: "forecastEvaluatesObservation",
+export const linkForecastForSeries = defineLink({
+  apiName: "forecastForSeries",
   one: {
     object: objForecastDistribution,
     metadata: {
-      apiName: "evaluatingForecasts",
-      displayName: "evaluatingForecasts",
-      pluralDisplayName: "evaluatingForecasts",
+      apiName: "targetObservations",
+      displayName: "targetObservations",
+      pluralDisplayName: "targetObservations",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objSeriesObservation,
     metadata: {
-      apiName: "evaluatedObservations",
-      displayName: "evaluatedObservations",
-      pluralDisplayName: "evaluatedObservations",
+      apiName: "forecasts",
+      displayName: "forecasts",
+      pluralDisplayName: "forecasts",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "forecastId",
 });
 
-export const linkCalibrationEvaluatesForecast = defineLink({
-  apiName: "calibrationEvaluatesForecast",
+export const linkCalibratesForecast = defineLink({
+  apiName: "calibratesForecast",
   one: {
     object: objCalibrationReport,
     metadata: {
-      apiName: "evaluatingReports",
-      displayName: "evaluatingReports",
-      pluralDisplayName: "evaluatingReports",
+      apiName: "evaluatedForecasts",
+      displayName: "evaluatedForecasts",
+      pluralDisplayName: "evaluatedForecasts",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objForecastDistribution,
     metadata: {
-      apiName: "evaluatedForecast",
-      displayName: "evaluatedForecast",
-      pluralDisplayName: "evaluatedForecast",
+      apiName: "calibrationReports",
+      displayName: "calibrationReports",
+      pluralDisplayName: "calibrationReports",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "reportId",
 });
 
-export const linkPromotionDecidesModelUpdate = defineLink({
-  apiName: "promotionDecidesModelUpdate",
+export const linkAttestsModelUpdate = defineLink({
+  apiName: "attestsModelUpdate",
   one: {
-    object: objPromotionDecision,
-    metadata: {
-      apiName: "decidingPromotions",
-      displayName: "decidingPromotions",
-      pluralDisplayName: "decidingPromotions",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objModelUpdateAttestation,
     metadata: {
-      apiName: "decidedAttestation",
-      displayName: "decidedAttestation",
-      pluralDisplayName: "decidedAttestation",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "decisionId",
-});
-
-export const linkInfluenceTracksModelVersion = defineLink({
-  apiName: "influenceTracksModelVersion",
-  one: {
-    object: objResearchInfluenceObservation,
-    metadata: {
-      apiName: "trackingInfluences",
-      displayName: "trackingInfluences",
-      pluralDisplayName: "trackingInfluences",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objModelUpdateAttestation,
-    metadata: {
-      apiName: "influencedAttestation",
-      displayName: "influencedAttestation",
-      pluralDisplayName: "influencedAttestation",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "influenceId",
-});
-
-export const linkObservationFeedsForecast = defineLink({
-  apiName: "observationFeedsForecast",
-  one: {
-    object: objSeriesObservation,
-    metadata: {
-      apiName: "feedingObservations",
-      displayName: "feedingObservations",
-      pluralDisplayName: "feedingObservations",
+      apiName: "attestedForecasts",
+      displayName: "attestedForecasts",
+      pluralDisplayName: "attestedForecasts",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objForecastDistribution,
     metadata: {
-      apiName: "fedForecast",
-      displayName: "fedForecast",
-      pluralDisplayName: "fedForecast",
+      apiName: "attestations",
+      displayName: "attestations",
+      pluralDisplayName: "attestations",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "observationId",
+  manyForeignKeyProperty: "attestationId",
+});
+
+export const linkPromotesArtifact = defineLink({
+  apiName: "promotesArtifact",
+  one: {
+    object: objPromotionDecision,
+    metadata: {
+      apiName: "promotedAttestations",
+      displayName: "promotedAttestations",
+      pluralDisplayName: "promotedAttestations",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objModelUpdateAttestation,
+    metadata: {
+      apiName: "promotionDecisions",
+      displayName: "promotionDecisions",
+      pluralDisplayName: "promotionDecisions",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "decisionId",
+});
+
+export const linkInfluencesModel = defineLink({
+  apiName: "influencesModel",
+  one: {
+    object: objResearchInfluenceObservation,
+    metadata: {
+      apiName: "influencedAttestations",
+      displayName: "influencedAttestations",
+      pluralDisplayName: "influencedAttestations",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objModelUpdateAttestation,
+    metadata: {
+      apiName: "influenceObservations",
+      displayName: "influenceObservations",
+      pluralDisplayName: "influenceObservations",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "influenceId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "mitooshiForecastingObservatoryToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "mitooshiForecastingObservatoryGovernedRecords",
+      displayName: "mitooshiForecastingObservatoryGovernedRecords",
+      pluralDisplayName: "mitooshiForecastingObservatoryGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSeriesObservation,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "mitooshiForecastingObservatoryToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "mitooshiForecastingObservatoryDomainItems",
+      displayName: "mitooshiForecastingObservatoryDomainItems",
+      pluralDisplayName: "mitooshiForecastingObservatoryDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSeriesObservation,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionIngestSeriesObservation = defineCreateObjectAction({
   objectType: objSeriesObservation,
   apiName: "ingest-series-observation",
   displayName: "Ingest Series Observation",
-  description: "Record a new time-series observation with its information boundary timestamp, enforcing that the observation occurs strictly after the forecast boundary.",
+  description: "Records a new time-series observation with information-boundary validation to prevent lookahead bias.",
   status: "active",
   parameterConfiguration: {
     observationId: reqStr(),
@@ -368,13 +476,13 @@ export const actionGenerateForecastDistribution = defineCreateObjectAction({
   objectType: objForecastDistribution,
   apiName: "generate-forecast-distribution",
   displayName: "Generate Forecast Distribution",
-  description: "Produce a new probabilistic distribution forecast from a model version, recording the information boundary and horizon.",
+  description: "Produces a probabilistic forecast distribution from calibrated model parameters and historical observations.",
   status: "active",
   parameterConfiguration: {
     forecastId: reqStr(),
-    modelVersion: reqStr(),
+    targetSeriesKey: reqStr(),
     distributionType: reqStr(),
-    horizonDays: reqInt(),
+    horizonTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -387,32 +495,13 @@ export const actionEvaluateCalibrationReport = defineCreateObjectAction({
   objectType: objCalibrationReport,
   apiName: "evaluate-calibration-report",
   displayName: "Evaluate Calibration Report",
-  description: "Score a forecast distribution against observed series data using proper scoring rules, computing calibration and skill metrics.",
+  description: "Scores a forecast distribution against realized observations using proper scoring rules and applies the calibration gate.",
   status: "active",
   parameterConfiguration: {
     reportId: reqStr(),
     forecastId: reqStr(),
     scoringRule: reqStr(),
-    calibrationScore: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRecordPromotionDecision = defineCreateObjectAction({
-  objectType: objPromotionDecision,
-  apiName: "record-promotion-decision",
-  displayName: "Record Promotion Decision",
-  description: "Log an operator-gated decision to promote or reject a model update based on calibration and skill thresholds.",
-  status: "active",
-  parameterConfiguration: {
-    decisionId: reqStr(),
-    modelVersion: reqStr(),
-    decision: reqStr(),
-    rationale: reqStr(),
+    scoreValue: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -425,13 +514,32 @@ export const actionAttestModelUpdate = defineCreateObjectAction({
   objectType: objModelUpdateAttestation,
   apiName: "attest-model-update",
   displayName: "Attest Model Update",
-  description: "Create a verifiable attestation that a model update passed calibration and promotion gates, with no server-held signing key.",
+  description: "Records an operator-gated attestation authorizing a model version update without server-held signing keys.",
   status: "active",
   parameterConfiguration: {
     attestationId: reqStr(),
     modelVersion: reqStr(),
     previousVersion: reqStr(),
-    signedAt: reqTs(),
+    operatorId: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRecordPromotionDecision = defineCreateObjectAction({
+  objectType: objPromotionDecision,
+  apiName: "record-promotion-decision",
+  displayName: "Record Promotion Decision",
+  description: "Logs an operator-gated decision to promote, reject, or defer an artifact for production use.",
+  status: "active",
+  parameterConfiguration: {
+    decisionId: reqStr(),
+    artifactId: reqStr(),
+    decisionOutcome: reqStr(),
+    rationale: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -444,13 +552,13 @@ export const actionRecordResearchInfluence = defineCreateObjectAction({
   objectType: objResearchInfluenceObservation,
   apiName: "record-research-influence",
   displayName: "Record Research Influence",
-  description: "Log an audit-only observation of how research findings influenced a model update, with mandatory provenance.",
+  description: "Captures an audit-only observation of how research provenance influenced a model update, enforcing never-a-person constraints.",
   status: "active",
   parameterConfiguration: {
     influenceId: reqStr(),
-    sourceReference: reqStr(),
-    affectedModelVersion: reqStr(),
+    sourceProvenance: reqStr(),
     influenceType: reqStr(),
+    affectedModelVersion: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

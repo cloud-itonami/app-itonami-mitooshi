@@ -6,117 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-mitooshi")
   (:iri-base "https://itonami.cloud/ns/mitooshi-forecasting-observatory#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :mitooshi-forecasting-observatory/SeriesObservation
     (:extends [:kotoba/Resource])
-    (:implements [:mitooshi-forecasting-observatory/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :mitooshi-forecasting-observatory/observationId)
-    (:required [:mitooshi-forecasting-observatory/observationId :mitooshi-forecasting-observatory/seriesKey :mitooshi-forecasting-observatory/observedValue :mitooshi-forecasting-observatory/informationBoundary :mitooshi-forecasting-observatory/observationTimestamp :mitooshi-forecasting-observatory/ingestSource :mitooshi-forecasting-observatory/forecastId])
-    (:invariant "observationTimestamp > informationBoundary for every SeriesObservation linked to a ForecastDistribution")
-    (:meaning "Enforces that observations occur strictly after forecast information boundaries, preventing data leakage."))
+    (:required [:mitooshi-forecasting-observatory/observationId :mitooshi-forecasting-observatory/seriesKey :mitooshi-forecasting-observatory/observedValue :mitooshi-forecasting-observatory/informationBoundary :mitooshi-forecasting-observatory/ingestedAt :mitooshi-forecasting-observatory/isVerified :mitooshi-forecasting-observatory/forecastId])
+    (:invariant "For every SeriesObservation linked to a ForecastDistribution, observedAt > informationBoundary of the forecast.")
+    (:meaning "Enforces that observations occur strictly after forecast information boundaries to prevent lookahead bias."))
 
   (class :mitooshi-forecasting-observatory/ForecastDistribution
     (:extends [:kotoba/Resource])
-    (:implements [:mitooshi-forecasting-observatory/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :mitooshi-forecasting-observatory/forecastId)
-    (:required [:mitooshi-forecasting-observatory/forecastId :mitooshi-forecasting-observatory/modelVersion :mitooshi-forecasting-observatory/distributionType :mitooshi-forecasting-observatory/horizonDays :mitooshi-forecasting-observatory/informationBoundary :mitooshi-forecasting-observatory/isPublished :mitooshi-forecasting-observatory/reportId :mitooshi-forecasting-observatory/observationId])
-    (:invariant "ForecastDistribution.distributionType must be one of: gaussian, quantile, categorical, ensemble")
-    (:meaning "Guarantees that forecasts are always distributions, never asserted point estimates."))
+    (:required [:mitooshi-forecasting-observatory/forecastId :mitooshi-forecasting-observatory/targetSeriesKey :mitooshi-forecasting-observatory/distributionType :mitooshi-forecasting-observatory/horizonTimestamp :mitooshi-forecasting-observatory/modelVersion :mitooshi-forecasting-observatory/generatedAt :mitooshi-forecasting-observatory/reportId :mitooshi-forecasting-observatory/attestationId])
+    (:invariant "Every ForecastDistribution must have distributionType in {gaussian, quantile, categorical, ensemble} and no scalar pointValue property.")
+    (:meaning "Guarantees that forecasts are represented as distributions, never as asserted point estimates."))
 
   (class :mitooshi-forecasting-observatory/CalibrationReport
     (:extends [:kotoba/Resource])
-    (:implements [:mitooshi-forecasting-observatory/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :mitooshi-forecasting-observatory/reportId)
-    (:required [:mitooshi-forecasting-observatory/reportId :mitooshi-forecasting-observatory/forecastId :mitooshi-forecasting-observatory/scoringRule :mitooshi-forecasting-observatory/calibrationScore :mitooshi-forecasting-observatory/skillScore :mitooshi-forecasting-observatory/baselineScore :mitooshi-forecasting-observatory/evaluatedAt])
-    (:invariant "CalibrationReport.calibrationScore > 0 AND CalibrationReport.skillScore > CalibrationReport.baselineScore")
-    (:meaning "Ensures that calibration and skill must beat an appropriate baseline before promotion."))
-
-  (class :mitooshi-forecasting-observatory/PromotionDecision
-    (:extends [:kotoba/Resource])
-    (:implements [:mitooshi-forecasting-observatory/DomainGovernedArtifact])
-    (:primary-key :mitooshi-forecasting-observatory/decisionId)
-    (:required [:mitooshi-forecasting-observatory/decisionId :mitooshi-forecasting-observatory/modelVersion :mitooshi-forecasting-observatory/decision :mitooshi-forecasting-observatory/rationale :mitooshi-forecasting-observatory/decidedAt :mitooshi-forecasting-observatory/operatorId])
-    (:invariant "PromotionDecision.operatorId must be non-empty AND PromotionDecision.decidedAt must be set")
-    (:meaning "Enforces that live ingest, publication, training, and promotion remain operator-gated."))
-
-  (class :mitooshi-forecasting-observatory/ResearchInfluenceObservation
-    (:extends [:kotoba/Resource])
-    (:implements [:mitooshi-forecasting-observatory/DomainGovernedArtifact])
-    (:primary-key :mitooshi-forecasting-observatory/influenceId)
-    (:required [:mitooshi-forecasting-observatory/influenceId :mitooshi-forecasting-observatory/sourceReference :mitooshi-forecasting-observatory/affectedModelVersion :mitooshi-forecasting-observatory/influenceType :mitooshi-forecasting-observatory/observedAt :mitooshi-forecasting-observatory/isAuditOnly])
-    (:invariant "ModelUpdateAttestation.hasServerKey must always be false")
-    (:meaning "Prevents any server-held signing key from being used in model attestation."))
+    (:required [:mitooshi-forecasting-observatory/reportId :mitooshi-forecasting-observatory/forecastId :mitooshi-forecasting-observatory/scoringRule :mitooshi-forecasting-observatory/scoreValue :mitooshi-forecasting-observatory/baselineScore :mitooshi-forecasting-observatory/passesGate :mitooshi-forecasting-observatory/evaluatedAt])
+    (:invariant "ModelUpdateAttestation.isAuthorized and PromotionDecision.isFinal must both be set by an operatorId, never by a system process.")
+    (:meaning "Ensures that live ingest, publication, training, and promotion remain operator-gated with no server-held signing keys."))
 
   (class :mitooshi-forecasting-observatory/ModelUpdateAttestation
     (:extends [:kotoba/Resource])
-    (:implements [:mitooshi-forecasting-observatory/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :mitooshi-forecasting-observatory/attestationId)
-    (:required [:mitooshi-forecasting-observatory/attestationId :mitooshi-forecasting-observatory/modelVersion :mitooshi-forecasting-observatory/previousVersion :mitooshi-forecasting-observatory/signedAt :mitooshi-forecasting-observatory/hasServerKey :mitooshi-forecasting-observatory/verificationStatus :mitooshi-forecasting-observatory/decisionId :mitooshi-forecasting-observatory/influenceId])
-    (:invariant "ResearchInfluenceObservation.sourceReference must be non-empty AND ResearchInfluenceObservation.isAuditOnly must be true")
-    (:meaning "Requires that research influence observations always carry provenance and are audit-only."))
+    (:required [:mitooshi-forecasting-observatory/attestationId :mitooshi-forecasting-observatory/modelVersion :mitooshi-forecasting-observatory/previousVersion :mitooshi-forecasting-observatory/operatorId :mitooshi-forecasting-observatory/attestedAt :mitooshi-forecasting-observatory/isAuthorized :mitooshi-forecasting-observatory/decisionId :mitooshi-forecasting-observatory/influenceId])
+    (:invariant "For every PromotionDecision with decisionOutcome=promote, the linked CalibrationReport must have scoreValue < baselineScore (or > for log sc")
+    (:meaning "Requires that calibration and skill must beat an appropriate baseline before promotion."))
 
-  (relation :mitooshi-forecasting-observatory/forecastEvaluatesObservation
+  (class :mitooshi-forecasting-observatory/PromotionDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :mitooshi-forecasting-observatory/decisionId)
+    (:required [:mitooshi-forecasting-observatory/decisionId :mitooshi-forecasting-observatory/artifactId :mitooshi-forecasting-observatory/decisionOutcome :mitooshi-forecasting-observatory/rationale :mitooshi-forecasting-observatory/decidedAt :mitooshi-forecasting-observatory/isFinal])
+    (:invariant "Every ResearchInfluenceObservation must have non-empty sourceProvenance and isAuditOnly=true.")
+    (:meaning "Enforces that research influence observations carry mandatory provenance and are audit-only."))
+
+  (class :mitooshi-forecasting-observatory/ResearchInfluenceObservation
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :mitooshi-forecasting-observatory/influenceId)
+    (:required [:mitooshi-forecasting-observatory/influenceId :mitooshi-forecasting-observatory/sourceProvenance :mitooshi-forecasting-observatory/influenceType :mitooshi-forecasting-observatory/affectedModelVersion :mitooshi-forecasting-observatory/observedAt :mitooshi-forecasting-observatory/isAuditOnly])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An audit-only observation tracking how research findings influence model updates, with mandatory provenance and never-a-person constraints."))
+
+  (relation :mitooshi-forecasting-observatory/forecastForSeries
     (:from :mitooshi-forecasting-observatory/ForecastDistribution)
     (:to :mitooshi-forecasting-observatory/SeriesObservation)
     (:foreign-key :mitooshi-forecasting-observatory/forecastId))
 
-  (relation :mitooshi-forecasting-observatory/calibrationEvaluatesForecast
+  (relation :mitooshi-forecasting-observatory/calibratesForecast
     (:from :mitooshi-forecasting-observatory/CalibrationReport)
     (:to :mitooshi-forecasting-observatory/ForecastDistribution)
     (:foreign-key :mitooshi-forecasting-observatory/reportId))
 
-  (relation :mitooshi-forecasting-observatory/promotionDecidesModelUpdate
+  (relation :mitooshi-forecasting-observatory/attestsModelUpdate
+    (:from :mitooshi-forecasting-observatory/ModelUpdateAttestation)
+    (:to :mitooshi-forecasting-observatory/ForecastDistribution)
+    (:foreign-key :mitooshi-forecasting-observatory/attestationId))
+
+  (relation :mitooshi-forecasting-observatory/promotesArtifact
     (:from :mitooshi-forecasting-observatory/PromotionDecision)
     (:to :mitooshi-forecasting-observatory/ModelUpdateAttestation)
     (:foreign-key :mitooshi-forecasting-observatory/decisionId))
 
-  (relation :mitooshi-forecasting-observatory/influenceTracksModelVersion
+  (relation :mitooshi-forecasting-observatory/influencesModel
     (:from :mitooshi-forecasting-observatory/ResearchInfluenceObservation)
     (:to :mitooshi-forecasting-observatory/ModelUpdateAttestation)
     (:foreign-key :mitooshi-forecasting-observatory/influenceId))
 
-  (relation :mitooshi-forecasting-observatory/observationFeedsForecast
+  (cross-relation :mitooshi-forecasting-observatory/mitooshiForecastingObservatoryToRepositoryAnchor
     (:from :mitooshi-forecasting-observatory/SeriesObservation)
-    (:to :mitooshi-forecasting-observatory/ForecastDistribution)
-    (:foreign-key :mitooshi-forecasting-observatory/observationId))
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :mitooshi-forecasting-observatory/repositoryAnchorId))
+
+  (cross-relation :mitooshi-forecasting-observatory/mitooshiForecastingObservatoryToCanonicalParent
+    (:from :mitooshi-forecasting-observatory/SeriesObservation)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :mitooshi-forecasting-observatory/canonicalTargetId))
 
   (action :mitooshi-forecasting-observatory/ingest-series-observation
     (:target :mitooshi-forecasting-observatory/SeriesObservation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Record a new time-series observation with its information boundary timestamp, enforcing that the observation occurs strictly after the forecast boundary."))
+    (:meaning "Records a new time-series observation with information-boundary validation to prevent lookahead bias."))
 
   (action :mitooshi-forecasting-observatory/generate-forecast-distribution
     (:target :mitooshi-forecasting-observatory/ForecastDistribution)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Produce a new probabilistic distribution forecast from a model version, recording the information boundary and horizon."))
+    (:meaning "Produces a probabilistic forecast distribution from calibrated model parameters and historical observations."))
 
   (action :mitooshi-forecasting-observatory/evaluate-calibration-report
     (:target :mitooshi-forecasting-observatory/CalibrationReport)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Score a forecast distribution against observed series data using proper scoring rules, computing calibration and skill metrics."))
-
-  (action :mitooshi-forecasting-observatory/record-promotion-decision
-    (:target :mitooshi-forecasting-observatory/PromotionDecision)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Log an operator-gated decision to promote or reject a model update based on calibration and skill thresholds."))
+    (:meaning "Scores a forecast distribution against realized observations using proper scoring rules and applies the calibration gate."))
 
   (action :mitooshi-forecasting-observatory/attest-model-update
     (:target :mitooshi-forecasting-observatory/ModelUpdateAttestation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create a verifiable attestation that a model update passed calibration and promotion gates, with no server-held signing key."))
+    (:meaning "Records an operator-gated attestation authorizing a model version update without server-held signing keys."))
+
+  (action :mitooshi-forecasting-observatory/record-promotion-decision
+    (:target :mitooshi-forecasting-observatory/PromotionDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Logs an operator-gated decision to promote, reject, or defer an artifact for production use."))
 
   (action :mitooshi-forecasting-observatory/record-research-influence
     (:target :mitooshi-forecasting-observatory/ResearchInfluenceObservation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Log an audit-only observation of how research findings influenced a model update, with mandatory provenance."))
+    (:meaning "Captures an audit-only observation of how research provenance influenced a model update, enforcing never-a-person constraints."))
 
 )

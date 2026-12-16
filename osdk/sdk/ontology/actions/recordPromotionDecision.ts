@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordPromotionDecision {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    artifactId: {
+      displayName: 'ArtifactId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,14 +35,14 @@ export namespace recordPromotionDecision {
       nullable: true;
       type: 'timestamp';
     };
-    decision: {
-      displayName: 'Decision';
+    decisionId: {
+      displayName: 'DecisionId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    decisionId: {
-      displayName: 'DecisionId';
+    decisionOutcome: {
+      displayName: 'DecisionOutcome';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,14 +65,14 @@ export namespace recordPromotionDecision {
       nullable: false;
       type: 'string';
     };
-    modelVersion: {
-      displayName: 'ModelVersion';
+    isFinal: {
+      displayName: 'IsFinal';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'boolean';
     };
-    operatorId: {
-      displayName: 'OperatorId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -69,6 +81,12 @@ export namespace recordPromotionDecision {
       displayName: 'Rationale';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,16 +104,20 @@ export namespace recordPromotionDecision {
   };
 
   /**
-   * Log an operator-gated decision to promote or reject a model update based on calibration and skill thresholds.
+   * Logs an operator-gated decision to promote, reject, or defer an artifact for production use.
    */
   export interface Params {
+    readonly artifactId: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly decidedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly decision: ActionParam.PrimitiveType<'string'>;
-
     readonly decisionId: ActionParam.PrimitiveType<'string'>;
+
+    readonly decisionOutcome: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,11 +125,13 @@ export namespace recordPromotionDecision {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly modelVersion: ActionParam.PrimitiveType<'string'>;
+    readonly isFinal?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly operatorId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly rationale: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace recordPromotionDecision {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Log an operator-gated decision to promote or reject a model update based on calibration and skill thresholds.
+     * Logs an operator-gated decision to promote, reject, or defer an artifact for production use.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordPromotionDecision.Params,
@@ -132,29 +156,32 @@ export namespace recordPromotionDecision {
 }
 
 /**
- * Log an operator-gated decision to promote or reject a model update based on calibration and skill thresholds.
+ * Logs an operator-gated decision to promote, reject, or defer an artifact for production use.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} artifactId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [decidedAt]
- * @param {ActionParam.PrimitiveType<"string">} decision
  * @param {ActionParam.PrimitiveType<"string">} decisionId
+ * @param {ActionParam.PrimitiveType<"string">} decisionOutcome
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} modelVersion
- * @param {ActionParam.PrimitiveType<"string">} [operatorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isFinal]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} rationale
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordPromotionDecision extends ActionDefinition<recordPromotionDecision.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordPromotionDecision';
-    description: 'Log an operator-gated decision to promote or reject a model update based on calibration and skill thresholds.';
+    description: 'Logs an operator-gated decision to promote, reject, or defer an artifact for production use.';
     displayName: 'Record Promotion Decision';
     modifiedEntities: {
       PromotionDecision: {

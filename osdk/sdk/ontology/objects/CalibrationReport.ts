@@ -18,21 +18,24 @@ import type {
 export namespace CalibrationReport {
   export type PropertyKeys =
     | 'baselineScore'
-    | 'calibrationScore'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'evaluatedAt'
     | 'executionMode'
     | 'forecastId'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
+    | 'passesGate'
     | 'reportId'
+    | 'repositoryAnchorId'
+    | 'scoreValue'
     | 'scoringRule'
-    | 'skillScore'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly evaluatingReports: ForecastDistribution.ObjectSet;
+    readonly evaluatedForecasts: ForecastDistribution.ObjectSet;
   }
 
   export interface Props {
@@ -45,9 +48,9 @@ export namespace CalibrationReport {
     /**
      *   property status: active
      *
-     *   display name: 'CalibrationScore'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly calibrationScore: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,21 +90,39 @@ export namespace CalibrationReport {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PassesGate'
+     */
+    readonly passesGate: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ReportId'
      */
     readonly reportId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ScoringRule'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly scoringRule: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SkillScore'
+     *   display name: 'ScoreValue'
      */
-    readonly skillScore: $PropType['double'] | undefined;
+    readonly scoreValue: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ScoringRule'
+     */
+    readonly scoringRule: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +165,7 @@ export interface CalibrationReport extends $ObjectTypeDefinition {
     strictProps: CalibrationReport.StrictProps;
     requiredProps: 'reportId';
     apiName: 'CalibrationReport';
-    description: 'Evaluation of a forecast distribution against observed series data using proper scoring rules, verifying calibration and skill against baseline.';
+    description: 'An evaluation artifact scoring a forecast distribution against realized observations using proper scoring rules.';
     displayName: 'Calibration Report';
     icon: {
       type: 'blueprint';
@@ -153,13 +174,13 @@ export interface CalibrationReport extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      evaluatingReports: $ObjectMetadata.Link<ForecastDistribution, true>;
+      evaluatedForecasts: $ObjectMetadata.Link<ForecastDistribution, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'reportId';
@@ -174,9 +195,9 @@ export interface CalibrationReport extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CalibrationScore'
+       *   display name: 'CanonicalTargetId'
        */
-      calibrationScore: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,21 +237,39 @@ export interface CalibrationReport extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PassesGate'
+       */
+      passesGate: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ReportId'
        */
       reportId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScoringRule'
+       *   display name: 'RepositoryAnchorId'
        */
-      scoringRule: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SkillScore'
+       *   display name: 'ScoreValue'
        */
-      skillScore: $PropertyDef<'double', 'nullable', 'single'>;
+      scoreValue: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ScoringRule'
+       */
+      scoringRule: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
